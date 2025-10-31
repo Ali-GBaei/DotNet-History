@@ -1,0 +1,104 @@
+@model DotNetHistory.Models.DotNetVersion
+@inject DotNetHistory.Services.LocalizationService Localization
+@{
+    var culture = ViewBag.Culture ?? "en";
+    var isPersian = culture == "fa";
+    var name = isPersian && !string.IsNullOrEmpty(Model.NamePersian) ? Model.NamePersian : Model.Name;
+    var description = isPersian && !string.IsNullOrEmpty(Model.DescriptionPersian) ? Model.DescriptionPersian : Model.Description;
+    var features = isPersian && Model.KeyFeaturesPersian.Any() ? Model.KeyFeaturesPersian : Model.KeyFeatures;
+    var advantages = isPersian && Model.AdvantagesPersian.Any() ? Model.AdvantagesPersian : Model.Advantages;
+    var disadvantages = isPersian && Model.DisadvantagesPersian.Any() ? Model.DisadvantagesPersian : Model.Disadvantages;
+    
+    ViewData["Title"] = name;
+}
+
+<div class="version-detail-header" style="border-left: 5px solid @Model.IconColor;">
+    <div class="container">
+        <a asp-controller="Home" asp-action="Index" class="back-link">@Localization.GetString("BackToTimeline", culture)</a>
+        <h1 class="display-4 fw-bold mt-3">@name</h1>
+        <p class="lead">@Localization.GetString("Released", culture): @(isPersian ? Model.ReleaseDate.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("fa-IR")) : Model.ReleaseDate.ToString("MMMM dd, yyyy"))</p>
+    </div>
+</div>
+
+<div class="container mt-4">
+    <div class="version-detail-content">
+        <section class="mb-5">
+            <h2 class="section-title">@Localization.GetString("Overview", culture)</h2>
+            <p class="description-text">@description</p>
+        </section>
+
+        <section class="mb-5">
+            <h2 class="section-title">@Localization.GetString("KeyFeatures", culture)</h2>
+            <div class="row">
+                @foreach (var feature in features)
+                {
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-card">
+                            <span class="feature-icon">✓</span>
+                            <span class="feature-text">@feature</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <div class="row mb-5">
+            <div class="col-md-6">
+                <section>
+                    <h2 class="section-title text-success">@Localization.GetString("Advantages", culture)</h2>
+                    <ul class="pros-cons-list">
+                        @foreach (var advantage in advantages)
+                        {
+                            <li class="advantage-item">
+                                <span class="icon">👍</span>
+                                <span>@advantage</span>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            </div>
+            <div class="col-md-6">
+                <section>
+                    <h2 class="section-title text-warning">@Localization.GetString("Disadvantages", culture)</h2>
+                    <ul class="pros-cons-list">
+                        @foreach (var disadvantage in disadvantages)
+                        {
+                            <li class="disadvantage-item">
+                                <span class="icon">⚠️</span>
+                                <span>@disadvantage</span>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            </div>
+        </div>
+
+        @if (Model.CodeExamples.Any())
+        {
+            <section class="mb-5">
+                <h2 class="section-title">@Localization.GetString("CodeExamples", culture)</h2>
+                @foreach (var example in Model.CodeExamples)
+                {
+                    var exampleTitle = isPersian && !string.IsNullOrEmpty(example.TitlePersian) ? example.TitlePersian : example.Title;
+                    var exampleDesc = isPersian && !string.IsNullOrEmpty(example.DescriptionPersian) ? example.DescriptionPersian : example.Description;
+                    
+                    <div class="code-example-card mb-4">
+                        <div class="code-example-header">
+                            <h4>@exampleTitle</h4>
+                            <p class="text-muted mb-0">@exampleDesc</p>
+                        </div>
+                        <div class="code-example-body">
+                            <pre><code class="language-csharp">@example.Code</code></pre>
+                        </div>
+                    </div>
+                }
+            </section>
+        }
+
+        <div class="navigation-buttons mt-5 mb-5">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                @Localization.GetString("BackToTimeline", culture)
+            </a>
+        </div>
+    </div>
+</div>

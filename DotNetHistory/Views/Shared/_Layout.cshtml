@@ -1,0 +1,90 @@
+﻿@inject DotNetHistory.Services.LocalizationService Localization
+@{
+    var culture = ViewBag.Culture ?? "en";
+    var isRtl = culture == "fa";
+}
+<!DOCTYPE html>
+<html lang="@culture" data-theme="light" dir="@(isRtl ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @Localization.GetString("SiteTitle", culture)</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/DotNetHistory.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <strong>@Localization.GetString("SiteTitle", culture)</strong>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">@Localization.GetString("Timeline", culture)</a>
+                        </li>
+                    </ul>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="dropdown">
+                            <button class="btn btn-lang-toggle dropdown-toggle" type="button" id="langDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@Localization.GetString("Language", culture)">
+                                <span class="lang-icon">🌐</span>
+                                <span class="lang-text">@(culture == "fa" ? "فارسی" : "English")</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langDropdown">
+                                <li>
+                                    <a class="dropdown-item @(culture == "en" ? "active" : "")" href="#" onclick="setLanguage('en'); return false;">
+                                        English
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(culture == "fa" ? "active" : "")" href="#" onclick="setLanguage('fa'); return false;">
+                                        فارسی
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <button id="themeToggle" class="btn btn-theme-toggle" aria-label="Toggle theme">
+                            <span class="theme-icon">🌙</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container-fluid">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            @Localization.GetString("FooterText", culture)
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        function setLanguage(culture) {
+            fetch('@Url.Action("SetLanguage", "Home")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'culture=' + culture + '&returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)
+            }).then(() => {
+                window.location.reload();
+            });
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

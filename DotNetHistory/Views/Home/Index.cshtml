@@ -1,0 +1,118 @@
+﻿@model List<DotNetHistory.Models.DotNetVersion>
+@inject DotNetHistory.Services.LocalizationService Localization
+@{
+    ViewData["Title"] = Localization.GetString("Timeline", ViewBag.Culture);
+    var culture = ViewBag.Culture ?? "en";
+    var isPersian = culture == "fa";
+}
+
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-3 fw-bold mb-3">@Localization.GetString("HeroTitle", culture)</h1>
+        <p class="lead mb-4">@Localization.GetString("HeroSubtitle", culture)</p>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <div class="timeline">
+        @foreach (var version in Model.OrderBy(v => v.ReleaseDate))
+        {
+            var name = isPersian && !string.IsNullOrEmpty(version.NamePersian) ? version.NamePersian : version.Name;
+            var description = isPersian && !string.IsNullOrEmpty(version.DescriptionPersian) ? version.DescriptionPersian : version.Description;
+            var features = isPersian && version.KeyFeaturesPersian.Any() ? version.KeyFeaturesPersian : version.KeyFeatures;
+            var advantages = isPersian && version.AdvantagesPersian.Any() ? version.AdvantagesPersian : version.Advantages;
+            
+            <div class="timeline-item" data-aos="fade-up">
+                <div class="timeline-marker" style="background-color: @version.IconColor;"></div>
+                <div class="timeline-content">
+                    <div class="timeline-card">
+                        <div class="timeline-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h3 class="timeline-version">@name</h3>
+                                <span class="timeline-date">@(isPersian ? version.ReleaseDate.ToString("MMMM yyyy", new System.Globalization.CultureInfo("fa-IR")) : version.ReleaseDate.ToString("MMMM yyyy"))</span>
+                            </div>
+                        </div>
+                        <div class="timeline-body">
+                            <p class="timeline-description">@description</p>
+                            
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <h5 class="feature-title">@Localization.GetString("KeyFeatures", culture)</h5>
+                                    <ul class="feature-list">
+                                        @foreach (var feature in features.Take(5))
+                                        {
+                                            <li>@feature</li>
+                                        }
+                                        @if (features.Count > 5)
+                                        {
+                                            <li class="text-muted">@Localization.GetString("AndMore", culture, features.Count - 5)</li>
+                                        }
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5 class="feature-title">@Localization.GetString("Advantages", culture)</h5>
+                                    <ul class="advantage-list">
+                                        @foreach (var advantage in advantages.Take(3))
+                                        {
+                                            <li>@advantage</li>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <a asp-controller="Home" asp-action="Version" asp-route-id="@version.VersionNumber" 
+                                   class="btn btn-primary btn-details">
+                                    @Localization.GetString("ViewDetails", culture)
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="statistics-section mt-5 mb-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <h2 class="stat-number">@(isPersian ? ConvertToPersianNumber(Model.Count.ToString()) : Model.Count.ToString())</h2>
+                    <p class="stat-label">@Localization.GetString("MajorVersions", culture)</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <h2 class="stat-number">@(isPersian ? ConvertToPersianNumber((DateTime.Now.Year - 2002).ToString()) : (DateTime.Now.Year - 2002).ToString())</h2>
+                    <p class="stat-label">@Localization.GetString("YearsOfInnovation", culture)</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <h2 class="stat-number">@(isPersian ? ConvertToPersianNumber(Model.Count(v => v.Name.Contains("LTS")).ToString()) : Model.Count(v => v.Name.Contains("LTS")).ToString())</h2>
+                    <p class="stat-label">@Localization.GetString("LTSReleases", culture)</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <h2 class="stat-number">@(isPersian ? ConvertToPersianNumber(Model.Count(v => v.Name.Contains("Core") || v.VersionNumber.StartsWith("5") || v.VersionNumber.StartsWith("6") || v.VersionNumber.StartsWith("7") || v.VersionNumber.StartsWith("8") || v.VersionNumber.StartsWith("9")).ToString()) : Model.Count(v => v.Name.Contains("Core") || v.VersionNumber.StartsWith("5") || v.VersionNumber.StartsWith("6") || v.VersionNumber.StartsWith("7") || v.VersionNumber.StartsWith("8") || v.VersionNumber.StartsWith("9")).ToString())</h2>
+                    <p class="stat-label">@Localization.GetString("CrossPlatformVersions", culture)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string ConvertToPersianNumber(string input)
+    {
+        var persian = new Dictionary<char, char>
+        {
+            {'0', '۰'}, {'1', '۱'}, {'2', '۲'}, {'3', '۳'}, {'4', '۴'},
+            {'5', '۵'}, {'6', '۶'}, {'7', '۷'}, {'8', '۸'}, {'9', '۹'}
+        };
+        return new string(input.Select(c => persian.ContainsKey(c) ? persian[c] : c).ToArray());
+    }
+}
